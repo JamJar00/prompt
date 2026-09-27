@@ -42,6 +42,16 @@ fn parse_output(output_res: Result<async_process::Output, std::io::Error>) -> Op
     }
 }
 
+fn get_codespace_name() -> Option<String> {
+    let codespace_name = env::var("CODESPACE_NAME").ok();
+    codespace_name.map(|x| {
+        match x.rfind('-') {
+            Some(pos) => x[..pos].to_owned(),
+            None => x
+        }
+    })
+}
+
 fn get_current_working_directory() -> PathBuf {
     let current_dir = env::current_dir().expect("No current working directory?");
 
@@ -296,6 +306,8 @@ async fn main() {
     // colour!
     colored::control::set_override(true);
 
+    let codespace_name = get_codespace_name();
+
     let current_dir = get_current_working_directory();
 
     let is_in_git_repostory = is_in_git_repository().await;
@@ -390,6 +402,7 @@ async fn main() {
         );
     } else {
         let top_line = vec![
+            codespace_name.map(|x| x.blue().bold()),
             Some(format!("{}", current_dir.display()).cyan().bold()),
             args.message.map(|x| x.green().bold()),
             current_branch.map(|x| x.purple().bold()),

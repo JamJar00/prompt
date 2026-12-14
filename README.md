@@ -4,7 +4,8 @@ Prompt is my personal terminal prompt. It's simple, super fast and looks nice.
 ![Screenshot](./Screenshot.png)
 
 ## Installation
-Download the latest build of the prompt from GitHub actions and store it on your $PATH
+Download the latest release asset for your platform (`prompt` for Linux or
+`prompt-macos-aarch64` for Apple Silicon macOS) and store it on your `$PATH`.
 
 For bash, add the following to your `~/.bashrc` file:
 ```bash

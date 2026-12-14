@@ -28,14 +28,40 @@ jobs:
           path: target/release/prompt
           retention-days: 1
 
+  build-macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Apple Silicon target
+        run: rustup target add aarch64-apple-darwin
+
+      - name: Build Apple Silicon binary
+        run: cargo build --profile release --target aarch64-apple-darwin
+
+      - name: Rename binary for release
+        run: cp target/aarch64-apple-darwin/release/prompt prompt-macos-aarch64
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: prompt-macos-aarch64
+          path: prompt-macos-aarch64
+          retention-days: 1
+
   publish:
     runs-on: ubuntu-latest
-    needs: [build]
+    needs: [build, build-macos]
     steps:
       - uses: actions/download-artifact@v5
         with:
           name: prompt
+      - uses: actions/download-artifact@v5
+        with:
+          name: prompt-macos-aarch64
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
-          files: prompt
+          files: |
+            prompt
+            prompt-macos-aarch64
